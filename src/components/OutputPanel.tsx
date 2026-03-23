@@ -7,6 +7,8 @@ interface OutputPanelProps {
 }
 
 export function OutputPanel({ result, onCopy, onDownload }: OutputPanelProps) {
+  const hasOutput = Boolean(result?.output.trim())
+
   return (
     <section className="output-panel">
       <div className="panel-heading">
@@ -15,10 +17,20 @@ export function OutputPanel({ result, onCopy, onDownload }: OutputPanelProps) {
           <p>Runs fully in your browser.</p>
         </div>
         <div className="button-row">
-          <button type="button" className="button button--ghost" onClick={onCopy}>
+          <button
+            type="button"
+            className="button button--ghost"
+            onClick={onCopy}
+            disabled={!hasOutput}
+          >
             Copy
           </button>
-          <button type="button" className="button button--ghost" onClick={onDownload}>
+          <button
+            type="button"
+            className="button button--ghost"
+            onClick={onDownload}
+            disabled={!hasOutput}
+          >
             Download .txt
           </button>
         </div>

@@ -1,11 +1,11 @@
 import type { GenderPreference, OutputMode, OutputStyle } from './types'
-import { cleanBaseText, collapseWhitespace } from '../utils/text'
+import { cleanBaseText, collapseWhitespace, escapeRegExp } from '../utils/text'
 
 function applyReplacementMap(value: string, replacements: Record<string, string>) {
   let next = value
 
   for (const [source, target] of Object.entries(replacements)) {
-    next = next.replace(new RegExp(`\\b${source}\\b`, 'giu'), target)
+    next = next.replace(new RegExp(`\\b${escapeRegExp(source)}\\b`, 'giu'), target)
   }
 
   return next
@@ -52,7 +52,6 @@ export function cleanupOutput(
       next = applyReplacementMap(next, {
         main: 'mai',
         hoon: 'hu',
-        nahi: 'nahi',
         kyun: 'kyu',
       })
     }

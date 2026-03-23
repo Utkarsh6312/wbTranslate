@@ -56,12 +56,20 @@ export function useLocalStorage<T>(
       value,
     }
 
-    window.localStorage.setItem(key, JSON.stringify(payload))
+    try {
+      window.localStorage.setItem(key, JSON.stringify(payload))
+    } catch {
+      // Ignore quota or private mode failures and keep state in memory.
+    }
   }, [key, options.version, value])
 
   const reset = () => {
     setValue(stableDefault)
-    window.localStorage.removeItem(key)
+    try {
+      window.localStorage.removeItem(key)
+    } catch {
+      // Ignore storage removal failures.
+    }
   }
 
   return [value, setValue, reset] as const

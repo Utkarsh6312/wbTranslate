@@ -80,6 +80,15 @@ export function detectLanguage(input: string): DetectionResult {
 
   const bengaliChars = [...trimmed].filter((character) => BENGALI_REGEX.test(character)).length
   const tokens = tokenizeLowercase(trimmed)
+
+  if (tokens.length === 0 && bengaliChars === 0) {
+    return {
+      language: 'unknown',
+      confidence: 0,
+      signals: ['No alphabetic tokens found'],
+    }
+  }
+
   const romanLexiconScore = scoreLexiconHits(tokens, romanSignals)
   const hinglishLexiconScore = scoreLexiconHits(tokens, hinglishSignals)
   const romanPatternScore = getLatinPatternScore(tokens, /(chi|cho|ben|bo|bashi|keno|kothay)$/u)

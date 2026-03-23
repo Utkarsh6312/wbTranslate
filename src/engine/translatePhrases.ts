@@ -1,36 +1,65 @@
 import type { TranslationPassResult } from './types'
-import { escapeRegExp, fixPunctuationSpacing } from '../utils/text'
+import { tokenizePreservingSpacing } from '../utils/tokenize'
+import { fixPunctuationSpacing } from '../utils/text'
+
+interface PhraseEntry {
+  source: string
+  target: string
+  tokens: string[]
+}
+
+function toCompactTokens(value: string): string[] {
+  return tokenizePreservingSpacing(value)
+    .filter((token) => !/^\s+$/u.test(token))
+    .map((token) => token.toLowerCase())
+}
+
+function buildPhraseEntries(dictionary: Record<string, string>): PhraseEntry[] {
+  return Object.entries(dictionary)
+    .map(([source, target]) => ({
+      source,
+      target,
+      tokens: toCompactTokens(source),
+    }))
+    .sort(
+      (left, right) =>
+        right.tokens.length - left.tokens.length ||
+        right.source.length - left.source.length,
+    )
+}
 
 export function translatePhrases(
   value: string,
   dictionary: Record<string, string>,
 ): TranslationPassResult {
-  let text = value
-  const matchedKeys: string[] = []
-
-  const entries = Object.entries(dictionary).sort(
-    ([left], [right]) => right.split(' ').length - left.split(' ').length || right.length - left.length,
+  const originalTokens = tokenizePreservingSpacing(value).filter(
+    (token) => !/^\s+$/u.test(token),
   )
+  const normalizedTokens = originalTokens.map((token) => token.toLowerCase())
+  const entries = buildPhraseEntries(dictionary)
+  const matchedKeys: string[] = []
+  const outputSegments: string[] = []
 
-  for (const [source, target] of entries) {
-    const matcher = new RegExp(
-      `(^|[^\\p{L}\\p{N}])${escapeRegExp(source)}(?=$|[^\\p{L}\\p{N}])`,
-      'giu',
+  let index = 0
+
+  while (index < normalizedTokens.length) {
+    const match = entries.find((entry) =>
+      entry.tokens.every((token, offset) => normalizedTokens[index + offset] === token),
     )
 
-    let didMatch = false
-    text = text.replace(matcher, (_match, prefix: string) => {
-      didMatch = true
-      return `${prefix}${target}`
-    })
-
-    if (didMatch) {
-      matchedKeys.push(source)
+    if (match) {
+      outputSegments.push(match.target)
+      matchedKeys.push(match.source)
+      index += match.tokens.length
+      continue
     }
+
+    outputSegments.push(originalTokens[index])
+    index += 1
   }
 
   return {
-    text: fixPunctuationSpacing(text),
+    text: fixPunctuationSpacing(outputSegments.join(' ')),
     matchedKeys,
     unknownTokens: [],
     translatedTokens: matchedKeys.length,

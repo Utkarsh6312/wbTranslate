@@ -1,19 +1,13 @@
-import { startTransition, useMemo, useState } from 'react'
-import seedExamples from '../data/seedExamples.json'
-import { useConversionHistory } from '../hooks/useConversionHistory'
-import { useCustomDictionary } from '../hooks/useCustomDictionary'
-import { useLocalStorage } from '../hooks/useLocalStorage'
-import { downloadTextFile } from '../utils/download'
-import { createId } from '../utils/ids'
+import { useMemo, useState } from 'react'
 import { ConverterCard } from '../components/ConverterCard'
 import { DictionaryManager } from '../components/DictionaryManager'
 import { ExampleChips } from '../components/ExampleChips'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { HistoryPanel } from '../components/HistoryPanel'
+import seedExamples from '../data/seedExamples.json'
 import { convertText } from '../engine/convert'
 import type {
-  ConversionResult,
   CustomDictionaryState,
   GenderPreference,
   HistoryItem,
@@ -21,6 +15,12 @@ import type {
   OutputMode,
   OutputStyle,
 } from '../engine/types'
+import { useConversionHistory } from '../hooks/useConversionHistory'
+import { useCustomDictionary } from '../hooks/useCustomDictionary'
+import { useLocalStorage } from '../hooks/useLocalStorage'
+import { copyTextToClipboard } from '../utils/clipboard'
+import { downloadTextFile } from '../utils/download'
+import { createId } from '../utils/ids'
 
 interface PreferencesState {
   manualSource: LanguageType | 'unknown'
@@ -81,32 +81,10 @@ export function App() {
     [customBundle, preferences],
   )
 
-  const [result, setResult] = useState<ConversionResult | null>(() =>
-    convertText(seedExamples[0] ?? '', conversionOptions),
+  const result = useMemo(
+    () => (input.trim() ? convertText(input, conversionOptions) : null),
+    [conversionOptions, input],
   )
-
-  const runConversion = (nextInput = input) => {
-    startTransition(() => {
-      const nextResult = convertText(nextInput, conversionOptions)
-      setResult(nextResult)
-
-      if (nextInput.trim() && nextResult.output.trim()) {
-        const sourceLanguage =
-          preferences.manualSource === 'unknown'
-            ? nextResult.detectedLanguage.language
-            : preferences.manualSource
-
-        addHistoryItem({
-          id: createId('history'),
-          timestamp: new Date().toISOString(),
-          input: nextInput,
-          output: nextResult.output,
-          sourceLanguage,
-          outputMode: preferences.outputMode,
-        })
-      }
-    })
-  }
 
   const updatePreference = <K extends keyof PreferencesState>(
     key: K,
@@ -130,6 +108,26 @@ export function App() {
     updatePreference(key, !preferences[key])
   }
 
+  const saveCurrentConversionToHistory = () => {
+    if (!input.trim() || !result?.output.trim()) {
+      return
+    }
+
+    const sourceLanguage =
+      preferences.manualSource === 'unknown'
+        ? result.detectedLanguage.language
+        : preferences.manualSource
+
+    addHistoryItem({
+      id: createId('history'),
+      timestamp: new Date().toISOString(),
+      input,
+      output: result.output,
+      sourceLanguage,
+      outputMode: preferences.outputMode,
+    })
+  }
+
   const handleSwap = () => {
     if (!result?.output.trim()) {
       return
@@ -144,27 +142,22 @@ export function App() {
       manualSource: nextSource,
       outputMode: nextOutputMode,
     }))
-    startTransition(() => {
-      const nextResult = convertText(result.output, {
-        ...conversionOptions,
-        sourceLanguage: nextSource,
-        outputMode: nextOutputMode,
-      })
-      setResult(nextResult)
-    })
   }
 
   const handleClear = () => {
     setInput('')
-    setResult(null)
   }
 
-  const handleCopyOutput = () => {
-    navigator.clipboard.writeText(result?.output ?? '')
+  const handleCopyOutput = async () => {
+    await copyTextToClipboard(result?.output ?? '')
   }
 
   const handleDownloadOutput = () => {
-    downloadTextFile(result?.output ?? '', 'converted-text.txt')
+    if (!result?.output) {
+      return
+    }
+
+    downloadTextFile(result.output, 'converted-text.txt')
   }
 
   const handleReuseHistory = (item: HistoryItem) => {
@@ -174,19 +167,10 @@ export function App() {
       manualSource: item.sourceLanguage,
       outputMode: item.outputMode,
     }))
-    startTransition(() => {
-      const nextResult = convertText(item.input, {
-        ...conversionOptions,
-        sourceLanguage: item.sourceLanguage,
-        outputMode: item.outputMode,
-      })
-      setResult(nextResult)
-    })
   }
 
   const handleExampleSelect = (example: string) => {
     setInput(example)
-    runConversion(example)
   }
 
   return (
@@ -206,7 +190,7 @@ export function App() {
           gender={preferences.gender}
           onGenderChange={(value) => updatePreference('gender', value)}
           result={result}
-          onConvert={() => runConversion()}
+          onConvert={saveCurrentConversionToHistory}
           onSwap={handleSwap}
           onClear={handleClear}
           onCopyOutput={handleCopyOutput}

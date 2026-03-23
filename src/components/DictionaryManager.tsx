@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import type { CustomDictionaryState, DictionaryEntry } from '../engine/types'
+import { downloadTextFile } from '../utils/download'
 
 interface DictionaryManagerProps {
   state: CustomDictionaryState
@@ -69,8 +70,8 @@ export function DictionaryManager({
   }
 
   const handleExport = () => {
-    navigator.clipboard.writeText(onExport())
-    setMessage('Export JSON copied to clipboard.')
+    downloadTextFile(onExport(), 'wbtranslate-custom-dictionary.json')
+    setMessage('Exported custom dictionary JSON.')
   }
 
   return (
@@ -128,7 +129,9 @@ export function DictionaryManager({
           <input
             className="input"
             value={form.source}
-            onChange={(event) => setForm((current) => ({ ...current, source: event.target.value }))}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, source: event.target.value }))
+            }
             placeholder={tab === 'words' ? 'ami' : 'ami tomake bhalobashi'}
           />
         </label>
@@ -137,7 +140,9 @@ export function DictionaryManager({
           <input
             className="input"
             value={form.target}
-            onChange={(event) => setForm((current) => ({ ...current, target: event.target.value }))}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, target: event.target.value }))
+            }
             placeholder={tab === 'words' ? 'main' : 'main tumse pyaar karta hoon'}
           />
         </label>

@@ -38,6 +38,40 @@ The engine is intentionally practical and lightweight:
 
 This is not a general-purpose machine translation engine. It is a rule-based and phrase-based local converter optimized for conversational usage.
 
+## Transliteration scheme
+
+The Bengali script to Roman Bengali layer uses a practical everyday scheme instead of an academic one.
+
+- `আ` / `া` -> `a`
+- `অ` -> `o`
+- `ই`, `ঈ`, `ি`, `ী` -> `i`
+- `উ`, `ঊ`, `ু`, `ূ` -> `u`
+- `এ` / `ে` -> `e`
+- `ঐ` / `ৈ` -> `oi`
+- `ও` / `ো` -> `o`
+- `ঔ` / `ৌ` -> `ou`
+- `চ` -> `ch`
+- `ছ` -> `chh`
+- `শ`, `ষ` -> `sh`
+- `ফ` -> `f`
+- `য` -> `j`
+- `য়`, `য়` -> `y`
+
+Practical rules used by the engine:
+
+- Internal consonant clusters usually keep an `o` sound where everyday Roman Bengali expects it.
+- High-frequency spoken words are overridden explicitly when raw character-by-character transliteration would look awkward.
+- Common clusters and nasal combinations are normalized toward familiar spellings.
+
+Examples:
+
+- `আমি` -> `ami`
+- `বাংলা` -> `bangla`
+- `তুমি কোথায় যাচ্ছো` -> `tumi kothay jaccho`
+- `প্রশ্ন` -> `proshno`
+- `সংবাদ` -> `shongbad`
+- `দুঃখ` -> `dukkho`
+
 ## Example conversions
 
 | Input | Output mode | Output |

@@ -25,7 +25,7 @@ export function fixPunctuationSpacing(value: string): string {
 
 export function cleanBaseText(value: string): string {
   return fixPunctuationSpacing(
-    collapseWhitespace(normalizeQuotes(normalizeLineBreaks(value)).replace(/।/g, '.')),
+    collapseWhitespace(normalizeQuotes(normalizeLineBreaks(value)).replace(/[।॥]/g, '.')),
   )
 }
 

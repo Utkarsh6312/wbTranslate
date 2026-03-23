@@ -31,4 +31,11 @@ describe('detectLanguage', () => {
       true,
     )
   })
+
+  it('treats punctuation-only input as unknown with zero confidence', () => {
+    const result = detectLanguage('...?!')
+
+    expect(result.language).toBe('unknown')
+    expect(result.confidence).toBe(0)
+  })
 })

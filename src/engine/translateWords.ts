@@ -5,6 +5,9 @@ import { fixPunctuationSpacing, uniqueStrings } from '../utils/text'
 export function translateWords(
   value: string,
   dictionary: Record<string, string>,
+  options?: {
+    skipWords?: Set<string>
+  },
 ): TranslationPassResult {
   const tokens = tokenizePreservingSpacing(value)
   const unknownTokens: string[] = []
@@ -17,8 +20,14 @@ export function translateWords(
         return token
       }
 
+      const normalizedToken = token.toLowerCase()
+
+      if (options?.skipWords?.has(normalizedToken)) {
+        return token
+      }
+
       candidateTokens += 1
-      const replacement = dictionary[token.toLowerCase()]
+      const replacement = dictionary[normalizedToken]
 
       if (!replacement) {
         unknownTokens.push(token)

@@ -2,6 +2,8 @@ import hinglishPhrases from '../data/hinglishPhrasesToRomanBn.json'
 import hinglishWords from '../data/hinglishWordsToRomanBn.json'
 import romanPhrases from '../data/romanBnPhrasesToHinglish.json'
 import romanWords from '../data/romanBnWordsToHinglish.json'
+import { mergeDictionaryBundles } from '../utils/jsonMerge'
+import { clamp, uniqueStrings } from '../utils/text'
 import { applyGrammarPatterns } from './applyGrammarPatterns'
 import { cleanupOutput } from './cleanupOutput'
 import { detectLanguage } from './detectLanguage'
@@ -15,8 +17,6 @@ import type {
   DictionaryBundle,
   LanguageType,
 } from './types'
-import { mergeDictionaryBundles } from '../utils/jsonMerge'
-import { clamp, uniqueStrings } from '../utils/text'
 
 const DEFAULT_ROMAN_TO_HINGLISH: DictionaryBundle = {
   words: romanWords,
@@ -38,27 +38,38 @@ function confidenceFromPasses(
 ) {
   const tokenCoverage =
     candidateTokens === 0 ? 0.2 : translatedTokens / Math.max(candidateTokens, 1)
+  const fallbackPenalty =
+    candidateTokens > 0 && phraseMatches === 0
+      ? Math.min((candidateTokens - translatedTokens) * 0.02, 0.1)
+      : 0
 
   return clamp(
-    detectionConfidence * 0.45 +
-      Math.min(phraseMatches * 0.08, 0.24) +
-      Math.min(grammarMatches * 0.08, 0.18) +
-      tokenCoverage * 0.22 -
-      warnings.length * 0.03,
+    detectionConfidence * 0.4 +
+      Math.min(phraseMatches * 0.12, 0.42) +
+      Math.min(grammarMatches * 0.07, 0.16) +
+      tokenCoverage * 0.14 -
+      warnings.length * 0.03 -
+      fallbackPenalty,
     0.12,
     0.99,
   )
 }
 
-function translateRomanToHinglish(
-  value: string,
-  options: ConversionOptions,
-) {
+function collectTargetWords(bundle: DictionaryBundle): Set<string> {
+  return new Set(
+    [...Object.values(bundle.words), ...Object.values(bundle.phrases)]
+      .flatMap((value) => value.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [])
+      .filter(Boolean),
+  )
+}
+
+function translateRomanToHinglish(value: string, options: ConversionOptions) {
   const bundle = mergeDictionaryBundles(
     DEFAULT_ROMAN_TO_HINGLISH,
     options.customDictionary,
     options.preferCustomDictionary ?? true,
   )
+  const skipWords = collectTargetWords(DEFAULT_ROMAN_TO_HINGLISH)
 
   const phrasePass = translatePhrases(value, bundle.phrases)
   const grammarPass = applyGrammarPatterns(
@@ -71,7 +82,7 @@ function translateRomanToHinglish(
     phrasePass.matchedKeys.length > 0 ||
     grammarPass.appliedPatterns.length > 0
   const wordPass = allowWordFallback
-    ? translateWords(grammarPass.text, bundle.words)
+    ? translateWords(grammarPass.text, bundle.words, { skipWords })
     : {
         text: grammarPass.text,
         matchedKeys: [],
@@ -91,15 +102,13 @@ function translateRomanToHinglish(
   }
 }
 
-function translateHinglishToRoman(
-  value: string,
-  options: ConversionOptions,
-) {
+function translateHinglishToRoman(value: string, options: ConversionOptions) {
   const bundle = mergeDictionaryBundles(
     DEFAULT_HINGLISH_TO_ROMAN,
     options.customDictionary,
     options.preferCustomDictionary ?? true,
   )
+  const skipWords = collectTargetWords(DEFAULT_HINGLISH_TO_ROMAN)
 
   const phrasePass = translatePhrases(value, bundle.phrases)
   const grammarPass = applyGrammarPatterns(
@@ -112,7 +121,7 @@ function translateHinglishToRoman(
     phrasePass.matchedKeys.length > 0 ||
     grammarPass.appliedPatterns.length > 0
   const wordPass = allowWordFallback
-    ? translateWords(grammarPass.text, bundle.words)
+    ? translateWords(grammarPass.text, bundle.words, { skipWords })
     : {
         text: grammarPass.text,
         matchedKeys: [],
@@ -159,8 +168,7 @@ function resolveSourceLanguage(
   }
 
   return {
-    sourceLanguage:
-      options.outputMode === 'hinglish' ? 'roman_bengali' : 'hinglish',
+    sourceLanguage: options.outputMode === 'hinglish' ? 'roman_bengali' : 'hinglish',
     detection: {
       ...detection,
       signals: uniqueStrings([
@@ -270,6 +278,10 @@ export function convertText(
   } else {
     output = cleanupOutput(normalizedInput, options.outputMode, options.style, options.gender)
     warnings.push('Unknown input type. Returned best-effort normalized text.')
+  }
+
+  if (normalized.applied.length > 0) {
+    steps.push(`Applied ${normalized.applied.length} normalization rule(s)`)
   }
 
   if (unknownTokens.length > 0) {

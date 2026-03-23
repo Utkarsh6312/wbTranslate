@@ -90,7 +90,9 @@ export function ConverterCard({
             />
           </label>
 
-          {showDetectedLanguage && result ? <DetectionBadge result={result.detectedLanguage} /> : null}
+          {showDetectedLanguage && result ? (
+            <DetectionBadge result={result.detectedLanguage} />
+          ) : null}
 
           <div className="control-grid">
             <label className="field">
