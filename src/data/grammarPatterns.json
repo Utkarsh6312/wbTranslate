@@ -1,0 +1,134 @@
+[
+  {
+    "id": "ami-x-korchi",
+    "direction": "roman_to_hinglish",
+    "description": "First-person ongoing action",
+    "pattern": "^ami\\s+(.+?)\\s+korchi$",
+    "replacements": {
+      "neutral": "main $1 kar raha hoon",
+      "male": "main $1 kar raha hoon",
+      "female": "main $1 kar rahi hoon"
+    }
+  },
+  {
+    "id": "ami-x-korbo",
+    "direction": "roman_to_hinglish",
+    "description": "First-person future action",
+    "pattern": "^ami\\s+(.+?)\\s+korbo$",
+    "replacements": {
+      "neutral": "main $1 karunga",
+      "male": "main $1 karunga",
+      "female": "main $1 karungi"
+    }
+  },
+  {
+    "id": "tumi-x-koro",
+    "direction": "roman_to_hinglish",
+    "description": "Second-person habitual action",
+    "pattern": "^tumi\\s+(.+?)\\s+koro$",
+    "replacement": "tum $1 karte ho"
+  },
+  {
+    "id": "se-x-kore",
+    "direction": "roman_to_hinglish",
+    "description": "Third-person habitual action",
+    "pattern": "^se\\s+(.+?)\\s+kore$",
+    "replacements": {
+      "neutral": "woh $1 karta hai",
+      "male": "woh $1 karta hai",
+      "female": "woh $1 karti hai"
+    }
+  },
+  {
+    "id": "ami-jacchi",
+    "direction": "roman_to_hinglish",
+    "description": "First-person going",
+    "pattern": "^ami\\s+jacchi$",
+    "replacements": {
+      "neutral": "main ja raha hoon",
+      "male": "main ja raha hoon",
+      "female": "main ja rahi hoon"
+    }
+  },
+  {
+    "id": "ami-khacchi",
+    "direction": "roman_to_hinglish",
+    "description": "First-person eating",
+    "pattern": "^ami\\s+khacchi$",
+    "replacements": {
+      "neutral": "main kha raha hoon",
+      "male": "main kha raha hoon",
+      "female": "main kha rahi hoon"
+    }
+  },
+  {
+    "id": "main-x-kar-raha-hoon",
+    "direction": "hinglish_to_roman",
+    "description": "Reverse ongoing action",
+    "pattern": "^main\\s+(.+?)\\s+kar raha hoon$",
+    "replacement": "ami $1 korchi"
+  },
+  {
+    "id": "main-x-kar-rahi-hoon",
+    "direction": "hinglish_to_roman",
+    "description": "Reverse ongoing action feminine",
+    "pattern": "^main\\s+(.+?)\\s+kar rahi hoon$",
+    "replacement": "ami $1 korchi"
+  },
+  {
+    "id": "main-x-karunga",
+    "direction": "hinglish_to_roman",
+    "description": "Reverse future action",
+    "pattern": "^main\\s+(.+?)\\s+karunga$",
+    "replacement": "ami $1 korbo"
+  },
+  {
+    "id": "main-x-karungi",
+    "direction": "hinglish_to_roman",
+    "description": "Reverse future action feminine",
+    "pattern": "^main\\s+(.+?)\\s+karungi$",
+    "replacement": "ami $1 korbo"
+  },
+  {
+    "id": "tum-x-karte-ho",
+    "direction": "hinglish_to_roman",
+    "description": "Reverse second-person action",
+    "pattern": "^tum\\s+(.+?)\\s+karte ho$",
+    "replacement": "tumi $1 koro"
+  },
+  {
+    "id": "woh-x-karta-hai",
+    "direction": "hinglish_to_roman",
+    "description": "Reverse third-person action",
+    "pattern": "^woh\\s+(.+?)\\s+karta hai$",
+    "replacement": "se $1 kore"
+  },
+  {
+    "id": "woh-x-karti-hai",
+    "direction": "hinglish_to_roman",
+    "description": "Reverse third-person feminine action",
+    "pattern": "^woh\\s+(.+?)\\s+karti hai$",
+    "replacement": "se $1 kore"
+  },
+  {
+    "id": "main-ja-raha-hoon",
+    "direction": "hinglish_to_roman",
+    "description": "Reverse going",
+    "pattern": "^main\\s+ja raha hoon$",
+    "replacement": "ami jacchi"
+  },
+  {
+    "id": "main-ja-rahi-hoon",
+    "direction": "hinglish_to_roman",
+    "description": "Reverse going feminine",
+    "pattern": "^main\\s+ja rahi hoon$",
+    "replacement": "ami jacchi"
+  },
+  {
+    "id": "main-kha-raha-hoon",
+    "direction": "hinglish_to_roman",
+    "description": "Reverse eating",
+    "pattern": "^main\\s+kha raha hoon$",
+    "replacement": "ami khacchi"
+  }
+]
